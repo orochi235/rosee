@@ -112,13 +112,27 @@ export async function bareView(page, url) {
     .locator('.rs-cut-bar .rs-pass')
     .evaluate((e) => getComputedStyle(e).color)
     .catch(() => null);
-  // An opaque root, or a color scheme unlike the embedder's, hides the page behind the frame.
-  const [ground, scheme] = await page.evaluate(() => {
+  // Framed on a light page, as an embed is: an opaque root, a color scheme unlike the embedder's,
+  // or any box under the lines that paints a background hides the page behind the frame.
+  const host = await page.context().browser().newPage();
+  await host.setContent(
+    `<body style="margin:0;background:#fff;color-scheme:light"><iframe src="${bare}" style="width:1100px;height:600px;border:0"></iframe></body>`,
+  );
+  await host.waitForTimeout(2500);
+  const framed = host.frames().find((f) => f.url().includes('bare'));
+  const [ground, scheme, painted] = await framed.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
-    return [root.backgroundColor, root.colorScheme];
+    const painted = [];
+    for (let e = document.querySelector('.rs-output canvas'); e; e = e.parentElement) {
+      const bg = getComputedStyle(e).backgroundColor;
+      if (bg !== 'rgba(0, 0, 0, 0)') painted.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${bg}`);
+    }
+    return [root.backgroundColor, root.colorScheme, painted];
   });
+  await host.close();
   if (errors.length) return errors.join('; ');
-  if (ground !== 'rgba(0, 0, 0, 0)' || scheme !== 'normal') return `root is ${ground}, color-scheme ${scheme}`;
+  if (ground !== 'rgba(0, 0, 0, 0)' || scheme !== 'normal') return `framed root is ${ground}, color-scheme ${scheme}`;
+  if (painted.length) return `framed, painted under the lines: ${painted.join('; ')}`;
   // The callouts set their own ink; inherited, it is black on their dark box.
   const canvas = await page.locator('.rs-stage canvas').boundingBox();
   for (let y = 0.1; y < 0.9 && !(await page.locator('.rs-callout').count()); y += 0.05) {

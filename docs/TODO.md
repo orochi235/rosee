@@ -10,10 +10,10 @@ A public step that resolves and validates settings first, returning either resol
 units) or structured diagnostics naming the setting, would serve the lab, export, and the toolpath
 call alike. A design change to the public API. (filed 2026-11-15 from automated review)
 
-## The bare view's root reads color-scheme dark
+## Drop the trial-theme override once labkit's presentation clears it
 
-The smoke check `bareView` fails, on weasel 2.0.0 and 2.1.0 alike, with `root is rgba(0, 0, 0, 0),
-color-scheme dark`: the root is transparent as it should be, but its `color-scheme` is `dark` rather than
-`normal`, so an embedding page in a light scheme gets the lab's dark form controls and scrollbars. Find what
-sets it in a bare view (labkit or `@weasel-js/theme`, most likely) and keep it `normal` there.
-(filed 2026-12-15 during the weasel 2.1 upgrade)
+`apps/lab/src/app.css` sets `.lk-lab--present .lk-trial__themed { background: transparent }`. labkit's
+`presentation.less` clears the stage's background but not the `TrialTheme` wrapper inside it, which paints the
+tile's raised surface (a 55% dark tint) over the page a bare embed sits on. Fix it in weasel's labkit, and once
+a release carries the fix, drop the override. The smoke check `bareView` fails if the tint comes back.
+(filed 2026-12-15)

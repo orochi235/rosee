@@ -227,6 +227,12 @@ html:root:has(.rs-cut) {
   background: var(--rs-ground, transparent);
 }
 
+/* labkit's presentation clears the stage's background but not the trial theme's wrapper inside it,
+   which paints the tile's raised surface over the embedding page. */
+.lk-lab--present .lk-trial__themed {
+  background: transparent;
+}
+
 .rs-cut {
   display: grid;
   grid-template-rows: minmax(0, 1fr);
