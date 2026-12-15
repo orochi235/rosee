@@ -14,6 +14,6 @@ call alike. A design change to the public API. (filed 2026-11-15 from automated 
 
 `apps/lab/src/app.css` sets `.lk-lab--present .lk-trial__themed { background: transparent }`. labkit's
 `presentation.less` clears the stage's background but not the `TrialTheme` wrapper inside it, which paints the
-tile's raised surface (a 55% dark tint) over the page a bare embed sits on. Fix it in weasel's labkit, and once
-a release carries the fix, drop the override. The smoke check `bareView` fails if the tint comes back.
+tile's raised surface (a 55% dark tint) over the page a bare embed sits on. Fixed in weasel `cee5031276`
+(unreleased, after 2.1.0): once a release carries it, upgrade and drop the override. The smoke check `bareView` fails if the tint comes back.
 (filed 2026-12-15)
