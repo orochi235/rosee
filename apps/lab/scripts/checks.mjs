@@ -247,8 +247,11 @@ export async function equationsTab(page, url) {
   const maths = await page.locator('.rs-equations math').count();
   const values = await page.locator('.rs-eq-value').evaluateAll((els) => els.filter((e) => e.textContent).length);
   const broken = await page.locator('.rs-equations merror').count();
+  // A formula scrolls sideways when it's too wide, never up and down.
+  const tall = await page.locator('.rs-eq-math').evaluateAll((els) => els.filter((e) => e.scrollHeight > e.clientHeight).length);
   if (errors.length) return errors.join('; ');
   if (broken) return `${broken} merror elements`;
+  if (tall) return `${tall} equations scroll vertically`;
   return maths > 10 && values > 5 ? '' : `${maths} equations, ${values} values`;
 }
 

@@ -22,9 +22,14 @@
   border-block-end: 1px solid var(--wzl-border, #2a2a30);
 }
 
+/* Scrolls sideways for a formula too wide for the tile, never up and down: the math's ink runs a few
+   pixels past its line box, so the padding (canceled by the margin) holds it inside the box. */
 .rs-eq-math {
   min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+  margin-block: -4px;
 }
 
 .rs-eq-math math {
