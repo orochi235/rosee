@@ -2,7 +2,7 @@ import { ControlPanel, useTrialClock } from '@weasel-js/labkit';
 import { type Engine, PRESETS, type PresetName, type Settings, toolpathsSvg } from 'rosee';
 import { useRef } from 'react';
 import { chuckPanel, cutPanel, enginePanel, lookPanel, type Panel, pumpPanel, rosettePanel, rubberPanel, surfacePanel } from './panels';
-import { shareLink } from './hash';
+import { shareLink } from './link';
 import { importRosette } from './importRosette';
 import { useLabState } from './labState';
 import { ProfileEditor } from './ProfileEditor';

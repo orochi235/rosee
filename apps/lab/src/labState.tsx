@@ -1,6 +1,7 @@
 import type { Toolpaths } from 'rosee';
 import { createContext, type Dispatch, type ReactNode, type SetStateAction, useContext, useEffect, useState } from 'react';
-import { initialState, readHash, stateInText, writeHash } from './hash';
+import { type LinkRead, useHashLink } from '@weasel-js/labkit/link';
+import { initialState, LINK, stateInText } from './link';
 import type { LabState } from './state';
 import { useToolpaths } from './useToolpaths';
 
@@ -35,16 +36,6 @@ export function LabStateProvider({ embedded, children }: { embedded: boolean; ch
 
   useEffect(() => {
     if (embedded) return;
-    const id = setTimeout(() => writeHash(state), 250);
-    return () => clearTimeout(id);
-  }, [embedded, state]);
-
-  useEffect(() => {
-    if (embedded) return;
-    const load = () => {
-      const next = readHash();
-      if (next) setState(next);
-    };
     const over = (e: DragEvent) => {
       if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
     };
@@ -54,19 +45,41 @@ export function LabStateProvider({ embedded, children }: { embedded: boolean; ch
       e.preventDefault();
       void open(file);
     };
-    window.addEventListener('hashchange', load);
     window.addEventListener('dragover', over);
     window.addEventListener('drop', drop);
     return () => {
-      window.removeEventListener('hashchange', load);
       window.removeEventListener('dragover', over);
       window.removeEventListener('drop', drop);
     };
   }, [embedded]);
 
   return (
-    <Context.Provider value={{ state, setState, toolpaths, error, notice, setNotice, open }}>{children}</Context.Provider>
+    <Context.Provider value={{ state, setState, toolpaths, error, notice, setNotice, open }}>
+      {!embedded && <HashLink state={state} setState={setState} setNotice={setNotice} />}
+      {children}
+    </Context.Provider>
   );
+}
+
+/** What the lab says about a link it could not take whole. */
+function linkNotice(read: LinkRead<LabState>): string {
+  if (read.ok) return `This link's ${read.dropped.join(', ')} could not be opened, so the lab left them as they were.`;
+  if (read.fault === 'newer') return 'This link was made by a newer version of the lab, so it cannot be opened here.';
+  return 'This link has no rosee settings this lab can read.';
+}
+
+/** Keeps the URL hash a link to the lab's state, and follows a link pasted into it. */
+function HashLink({
+  state,
+  setState,
+  setNotice,
+}: {
+  state: LabState;
+  setState: Dispatch<SetStateAction<LabState>>;
+  setNotice(notice: string): void;
+}) {
+  useHashLink(state, setState, LINK, { onReport: (read) => setNotice(linkNotice(read)) });
+  return null;
 }
 
 export function useLabState(): LabStateValue {

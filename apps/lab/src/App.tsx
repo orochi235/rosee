@@ -1,21 +1,23 @@
-import { Lab, type LabContribution, type TrialContribution, TrialTransport, useTrialClock } from '@weasel-js/labkit';
+import { bareOf, Lab, type LabContribution, type TrialContribution, TrialTransport, useTrialClock } from '@weasel-js/labkit';
 import { useLayoutEffect } from 'react';
 import { cutClock, FIGURE_PACE, followCut, LAB_PACE, speedLabel } from './cut';
 import { CutReadout } from './CutReadout';
-import { embedOf } from './embed';
 import { ErrorBoundary } from './ErrorBoundary';
-import { initialState, resetToDefault } from './hash';
+import { initialState, resetToDefault } from './link';
 import { makeInstruments, TILES } from './instruments';
 import { LabStateProvider, useLabState } from './labState';
 import { Sidebar } from './Sidebar';
 
-const EMBED = embedOf(location.search);
+/** `?bare` presents the cut replaying, with the machine beside it once the frame is wide; `?bare=still`
+ *  presents the finished cut alone, for a capture (a time after it, `still=<ms>`, is not read: the
+ *  still figure is always the whole cut); `&bg=<hex>` paints a backdrop under either. */
+const EMBED = bareOf(location.search);
 // A custom property is the one thing set inline; app.css paints the root with it.
-if (EMBED?.ground) document.documentElement.style.setProperty('--rs-ground', EMBED.ground);
+if (EMBED?.bg) document.documentElement.style.setProperty('--rs-ground', EMBED.bg);
 
 const PACE = EMBED ? FIGURE_PACE : LAB_PACE;
 const CLOCK = cutClock(initialState().settings, PACE);
-const INSTRUMENTS = makeInstruments(EMBED?.still ?? false);
+const INSTRUMENTS = makeInstruments(Boolean(EMBED?.still));
 /** How the transport reads a speed: as the spindle's. */
 const FORMAT_SPEED = speedLabel(PACE);
 

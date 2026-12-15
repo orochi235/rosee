@@ -166,6 +166,14 @@ export async function bareStill(page, url) {
 
 /** Export SVG downloads the finished cut with a link back to its settings,
  *  and Open SVG restores them from it. */
+/** Waits, up to 10s, for the preset to read `name`: a change of preset recomputes the cut, which in a
+ *  headless browser can hold the page for seconds. Times out quietly, leaving the caller to report. */
+async function presetBecomes(page, name) {
+  await page
+    .waitForFunction((n) => document.querySelector('.rs-preset select')?.value === n, name, { timeout: 10_000 })
+    .catch(() => {});
+}
+
 export async function exportSvg(page, url) {
   await page.goto(url);
   await page.waitForTimeout(1000);
@@ -174,14 +182,14 @@ export async function exportSvg(page, url) {
   for await (const c of await download.createReadStream()) chunks.push(c);
   const svg = Buffer.concat(chunks).toString();
   const lines = svg.match(/<polyline /g)?.length ?? 0;
-  if (!/<metadata>[^<]*#s=[A-Za-z0-9_-]+<\/metadata>/.test(svg)) return 'no settings link in the metadata';
+  if (!/<metadata>[^<]*#1\.[A-Za-z0-9_-]+<\/metadata>/.test(svg)) return 'no settings link in the metadata';
   if (download.suggestedFilename() !== 'rosee-swirl.svg') return `named ${download.suggestedFilename()}`;
   if (lines < 2) return `${lines} polylines`;
 
   // Open SVG brings back the settings the file was exported with.
   await page.selectOption('.rs-preset select', 'basket');
   await page.getByLabel('SVG to open').setInputFiles({ name: 'cut.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
-  await page.waitForTimeout(500);
+  await presetBecomes(page, 'swirl');
   const preset = await page.locator('.rs-preset select').inputValue();
   if (preset !== 'swirl') return `opening the export left the preset at ${preset}`;
   // A file dropped anywhere on the lab opens the same way.
@@ -191,7 +199,7 @@ export async function exportSvg(page, url) {
     data.items.add(new File([text], 'dropped.svg', { type: 'image/svg+xml' }));
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: data, cancelable: true }));
   }, svg);
-  await page.waitForTimeout(500);
+  await presetBecomes(page, 'swirl');
   const dropped = await page.locator('.rs-preset select').inputValue();
   if (dropped !== 'swirl') return `dropping the export left the preset at ${dropped}`;
   await page.getByLabel('SVG to open').setInputFiles({ name: 'other.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
