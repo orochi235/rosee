@@ -10,10 +10,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@weasel-js/core": "^2.0.0",
-    "@weasel-js/labkit": "^2.0.0",
-    "@weasel-js/theme": "^2.0.0",
-    "@weasel-js/ui": "^2.0.0",
+    "@weasel-js/core": "^2.1.0",
+    "@weasel-js/icons": "^2.1.0",
+    "@weasel-js/labkit": "^2.1.0",
+    "@weasel-js/theme": "^2.1.0",
+    "@weasel-js/ui": "^2.1.0",
+    "@weasel-js/ui-canvas": "^2.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "rosee": "^0.0.0",

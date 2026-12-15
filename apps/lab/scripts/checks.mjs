@@ -4,7 +4,7 @@
 const hash = (v) => `#s=${Buffer.from(JSON.stringify(v)).toString('base64url')}`;
 
 export async function setMode(page, mode) {
-  await page.getByRole('button', { name: 'Output' }).click();
+  await page.getByRole('button', { name: /Output$/ }).and(page.locator('[aria-haspopup="listbox"]')).click();
   await page.getByRole('option', { name: mode, exact: true }).click();
 }
 
