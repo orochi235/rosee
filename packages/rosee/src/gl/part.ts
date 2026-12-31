@@ -1,5 +1,5 @@
 import { rad } from '../angle.js';
-import { reachOf, type Surface } from '../surface/surface.js';
+import { fromSheet, reachOf, type Surface } from '../surface/surface.js';
 import type { Carve } from './carve.js';
 import { METAL_GLSL, SHEET_GLSL } from './glsl.js';
 import { compile } from './program.js';
@@ -141,8 +141,8 @@ function framing(surface: Surface, carve: Carve): { range: [number, number, numb
     }
     case 'dome': {
       const arc = reachOf(surface);
-      const sag = surface.radius - Math.sqrt(surface.radius ** 2 - surface.rim ** 2);
-      return { range: [-arc, -arc, arc, arc], limit: arc, center: [0, 0, -sag / 2], size: Math.hypot(surface.rim, sag / 2) };
+      const [rim, , rimZ] = fromSheet(surface, arc, 0, 0);
+      return { range: [-arc, -arc, arc, arc], limit: arc, center: [0, 0, rimZ / 2], size: Math.hypot(rim, rimZ / 2) };
     }
   }
 }

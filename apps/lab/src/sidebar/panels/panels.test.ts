@@ -1,8 +1,8 @@
 import { computeToolpaths, PRESETS, type Settings } from 'rosee';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CHUCKS } from './defaults';
-import { chuckPanel, cutPanel, enginePanel, lookPanel, type Panel, pumpPanel, rosettePanel, rubberPanel, surfacePanel } from './panels';
-import { DEFAULT_LOOK } from './state';
+import { DEFAULT_CHUCKS } from '../../state/defaults';
+import { chuckPanel, cutPanel, enginePanel, lookPanel, type Panel, pumpPanel, rosettePanel, rubberPanel, surfacePanel } from '.';
+import { DEFAULT_LOOK } from '../../state/state';
 
 const withPump: Settings = {
   ...PRESETS.swirl,

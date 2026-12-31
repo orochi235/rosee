@@ -2,7 +2,7 @@ import type { Toolpaths } from 'rosee';
 import type { View } from 'rosee/gl';
 import { useEffect, useRef } from 'react';
 import { useCanvasSize } from '../hooks/useCanvasSize';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 import { PALETTE } from '../palette';
 import { drawLines } from './drawLines';
 

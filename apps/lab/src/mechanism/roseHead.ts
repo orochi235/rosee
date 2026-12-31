@@ -1,4 +1,4 @@
-import { machineToHeadstock, type Surface } from 'rosee';
+import { fromSheet, machineToHeadstock, reachOf, type Surface } from 'rosee';
 import * as THREE from 'three';
 import { PALETTE } from '../palette';
 import type { Head, Metal } from './head';
@@ -16,15 +16,13 @@ function stockGeometry(surface: Surface, stock: number): THREE.BufferGeometry {
         .rotateX(Math.PI / 2)
         .translate(0, 0, -surface.length / 2);
     case 'dome': {
-      const S = surface.radius;
-      const top = Math.asin(Math.min(1, surface.rim / S));
       // A lathe profile in (radius, height), the height then turned onto z.
       const profile: THREE.Vector2[] = [];
       for (let k = 0; k <= 48; k++) {
-        const g = (k / 48) * top;
-        profile.push(new THREE.Vector2(S * Math.sin(g), -S + S * Math.cos(g)));
+        const [x, , z] = fromSheet(surface, (k / 48) * reachOf(surface), 0, 0);
+        profile.push(new THREE.Vector2(x, z));
       }
-      const rimZ = -S + S * Math.cos(top);
+      const rimZ = profile[48].y;
       profile.push(new THREE.Vector2(surface.rim, rimZ - STOCK_BACK), new THREE.Vector2(0, rimZ - STOCK_BACK));
       return new THREE.LatheGeometry(profile, 96).rotateX(Math.PI / 2);
     }
@@ -62,14 +60,14 @@ export function createRoseHead(spindle: THREE.Group, headstock: THREE.Group, met
       chuck.visible = on;
       if (!on) ring.visible = false;
     },
-    update(settings, pose, spindleAngle) {
+    update(settings, pose) {
       const P = settings.pivotDistance;
       const ch = pose.chuck;
-      chuck.rotation.z = pose.slideAngle - spindleAngle;
+      chuck.rotation.z = -pose.index;
       slide.visible = ch !== null;
       // Longer than the work is wide, and the ring wider, so both show past it.
       slide.scale.x = 2.6 * pose.stock;
-      carrier.position.set(pose.carrier[0], pose.carrier[1], 0);
+      carrier.position.set(ch?.slide ?? 0, 0, 0);
       carrier.rotation.z = ch?.wheel ?? 0;
       ring.visible = ch?.ring != null;
       if (ch?.ring) {

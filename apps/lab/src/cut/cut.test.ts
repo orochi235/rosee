@@ -1,7 +1,7 @@
 import type { TrialClock } from '@weasel-js/labkit';
 import { describe, expect, it } from 'vitest';
 import { cutClock, finish, followCut, speedLabel } from './cut';
-import { DEFAULT_STATE } from './state';
+import { DEFAULT_STATE } from '../state/state';
 
 /** The part of a trial clock the cut touches: a position, a rate, a loop and
  *  a duration whose change keeps the phase, as labkit's does. */

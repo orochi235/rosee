@@ -18,7 +18,7 @@ import { rosetteGeometry } from './rosetteGeometry';
  *  seen, and the rubber is moved by as much as that moves the contact so the
  *  two still touch rather than the rosette swinging through it. */
 export interface MachineScene {
-  update(settings: Settings, pose: MachinePose, spindle: number, exaggerate: number): void;
+  update(settings: Settings, pose: MachinePose, exaggerate: number): void;
   /** The whole cut, from `cutPath`, and how many of its points make a turn. */
   path(xyz: Float32Array, perTurn: number): void;
   /** Draws the cut on the work up to point `end` of the path. */
@@ -136,7 +136,7 @@ export function createMachineScene(
   controls.addEventListener('change', requestRender);
 
   return {
-    update(settings, pose, spindleAngle, exaggerate) {
+    update(settings, pose, exaggerate) {
       const P = settings.pivotDistance;
       if (settings.rosette !== shownRosette) {
         rosette.geometry.dispose();
@@ -150,7 +150,7 @@ export function createMachineScene(
       arm.scale.y = P;
       arm.position.set(0, P / 2, -40);
       spindle.position.set(0, P, 0);
-      spindle.rotation.z = spindleAngle;
+      spindle.rotation.z = pose.spindleAngle;
       rosette.rotation.z = pose.phase;
       const next = heads[settings.engine.kind];
       if (next !== head) {
@@ -158,7 +158,7 @@ export function createMachineScene(
         next.work.add(trail.object);
         head = next;
       }
-      next.update(settings, pose, spindleAngle);
+      next.update(settings, pose);
       // A knife edge is drawn with some thickness, set back so its face, not
       // its middle, is where the edge touches.
       const reach = rubberReach(settings.rubber);

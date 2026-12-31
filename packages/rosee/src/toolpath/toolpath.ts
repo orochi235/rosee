@@ -1,11 +1,12 @@
 import { rad, TAU } from '../angle.js';
 import { contactTable, reachAt } from '../contact/table.js';
-import { expandJob, type Pass, passCount } from '../job/job.js';
+import { expandJob, type Pass } from '../job/job.js';
 import { slideAt, wheelOf } from '../machine/chuck.js';
 import { carriageAt } from '../machine/engine.js';
 import { chuckToWork, headstockToCarriage, headstockToChuck, machineToHeadstock } from '../machine/pose.js';
 import { swingAt, swingTable } from '../machine/swing.js';
-import { checkSurface, graverAt, type Surface, toSheet } from '../surface/surface.js';
+import { graverAt, type Surface, toSheet } from '../surface/surface.js';
+import { legalSettings } from './legalSettings.js';
 import type { Settings } from './settings.js';
 
 /** One pass, sampled `samples + 1` times over a full turn (the last sample
@@ -49,35 +50,17 @@ export interface Toolpaths {
   passes: PassPath[];
 }
 
-/** The samples per turn a job may ask for. */
-export const SAMPLES_PER_TURN = { min: 16, max: 16384 };
-
-/** The most samples, over every pass, one job may hold. Each costs a few
- *  hundred bytes once meshed for the carve. */
-export const SAMPLE_BUDGET = 1_000_000;
-
 /** How far along the V's opening, mm, its direction on the sheet is measured. */
 const OPENS_STEP = 1e-3;
 
+/** The cut `s` makes. Throws on settings that are not legal as they stand;
+ *  `legalSettings` lists everything wrong, and puts right what it can. */
 export function computeToolpaths(s: Settings): Toolpaths {
+  const { refused, changed } = legalSettings(s);
+  const [issue] = [...refused, ...changed];
+  if (issue) throw new Error(issue.message);
   const n = s.samplesPerTurn;
-  const { min, max } = SAMPLES_PER_TURN;
-  if (!(Number.isInteger(n) && n >= min && n <= max))
-    throw new Error(`samplesPerTurn must be a whole number from ${min} to ${max}, got ${n}`);
-  const total = passCount(s.job) * (n + 1);
-  if (total > SAMPLE_BUDGET)
-    throw new Error(
-      `the job needs ${total.toLocaleString('en-US')} samples, over the budget of ${SAMPLE_BUDGET.toLocaleString('en-US')}: cut fewer passes or fewer samples per turn`,
-    );
-  if (!s.chuck && (s.job.wheelCount !== 1 || s.job.eccentricityStep !== 0))
-    throw new Error('wheel divisions and an eccentricity step need a chuck: fit one, or set them back to 1 and 0');
-  checkSurface(s.surface);
   const straight = s.engine.kind === 'straight' ? s.engine : null;
-  if (straight) {
-    if (!(straight.stroke > 0)) throw new Error(`the carriage's stroke must be positive, got ${straight.stroke}`);
-    if (s.surface.kind !== 'flat') throw new Error('a straight-line engine cuts a flat face: set the surface to flat');
-    if (s.chuck) throw new Error('a straight-line engine holds the work on its carriage, with no chuck: remove the chuck');
-  }
   const table = contactTable(s.rosette, s.rubber);
   const pump = s.pump && { gain: s.pump.gain, table: contactTable(s.pump.rosette, s.pump.rubber) };
   const rubberX = table.mean;

@@ -1,5 +1,5 @@
 import { useTrialClock } from '@weasel-js/labkit';
-import { useLabState } from './labState';
+import { useLabState } from '../state/labState';
 import { headAt, useCutPhase } from './useCut';
 
 /** Which pass the trial it renders in has cut to, and the spindle's angle. */

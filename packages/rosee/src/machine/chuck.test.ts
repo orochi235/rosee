@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pass } from '../job/job.js';
-import { slideAt } from './chuck.js';
+import { eccentricityOf, slideAt } from './chuck.js';
 import { chuckToWork, workToChuck } from './pose.js';
 
 const pass: Pass = { at: 0, depth: 0, phase: 0, pumpPhase: 0, index: 0, wheel: 0, eccentricity: 0 };
@@ -16,6 +16,15 @@ describe('chuck frames', () => {
   it('puts the work center at the slide offset', () => {
     expect(workToChuck([0, 0], 4, 1.1)).toEqual([4, 0]);
   });
+});
+
+it('adds the pass to the chuck to say how far off center the work is, and 0 with no chuck', () => {
+  for (const chuck of [
+    { kind: 'eccentric', eccentricity: 8, wheel: 0 },
+    { kind: 'elliptical', eccentricity: 8, ring: 30, wheel: 0 },
+  ] as const)
+    expect(eccentricityOf(chuck, { ...pass, eccentricity: -0.5 })).toBe(7.5);
+  expect(eccentricityOf(null, pass)).toBe(0);
 });
 
 describe('slideAt', () => {

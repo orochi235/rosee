@@ -1,3 +1,5 @@
+import type { Issue } from '../issue.js';
+
 /** One turn of the spindle with the cutter at one setting. Angles in
  *  degrees: `phase` turns the rosette against the work, `pumpPhase` the
  *  pumping rosette, `index` the work on the division plate. */
@@ -34,15 +36,26 @@ export interface Job {
   eccentricityStep: number;
 }
 
+export type JobPath = `job.${keyof Job}`;
+
+/** The job's values that are out of range. */
+export function jobIssues(job: Job): Issue<JobPath>[] {
+  const issues: Issue<JobPath>[] = [];
+  const need = (ok: boolean, key: keyof Job, must: string) => {
+    if (!ok) issues.push({ setting: `job.${key}`, message: `job ${key} must be ${must}, got ${job[key]}` });
+  };
+  need(job.to === job.from || job.step > 0, 'step', 'positive');
+  need(job.phaseGroup >= 1, 'phaseGroup', 'at least 1');
+  need(Number.isInteger(job.indexCount) && job.indexCount >= 1, 'indexCount', 'a whole number at least 1');
+  need(Number.isInteger(job.wheelCount) && job.wheelCount >= 1, 'wheelCount', 'a whole number at least 1');
+  need(Number.isFinite(job.eccentricityStep), 'eccentricityStep', 'a number');
+  return issues;
+}
+
 /** How many passes the job expands to, without expanding it. */
 export function passCount(job: Job): number {
-  if (job.to !== job.from && !(job.step > 0)) throw new Error(`job step must be positive, got ${job.step}`);
-  if (!(job.phaseGroup >= 1)) throw new Error(`job phaseGroup must be at least 1, got ${job.phaseGroup}`);
-  if (!(Number.isInteger(job.indexCount) && job.indexCount >= 1))
-    throw new Error(`job indexCount must be a whole number at least 1, got ${job.indexCount}`);
-  if (!(Number.isInteger(job.wheelCount) && job.wheelCount >= 1))
-    throw new Error(`job wheelCount must be a whole number at least 1, got ${job.wheelCount}`);
-  if (!Number.isFinite(job.eccentricityStep)) throw new Error(`job eccentricityStep must be a number, got ${job.eccentricityStep}`);
+  const [issue] = jobIssues(job);
+  if (issue) throw new Error(issue.message);
   return job.indexCount * job.wheelCount * sweepCount(job);
 }
 

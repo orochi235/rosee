@@ -1,15 +1,15 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import type { Chuck, Settings } from 'rosee';
-import { DEFAULT_CHUCKS } from '../defaults';
-import type { Panel } from './panel';
+import type { Chuck } from 'rosee';
+import { CHUCK_KINDS, DEFAULT_CHUCKS } from '../../state/defaults';
+import { settingsPanel } from './panel';
 
 const fitted = (c: Record<string, unknown>) => c.kind !== 'none';
 
-export const chuckPanel: Panel<Settings> = {
+export const chuckPanel = settingsPanel({
   title: 'Chuck',
   schema: resolveConfigSchema(
     f.schema({
-      kind: f.enum<string>('none', ['none', 'eccentric', 'elliptical']).label('Chuck'),
+      kind: f.enum<string>('none', ['none', ...CHUCK_KINDS]).label('Chuck'),
       eccentricity: f.number(8).range(0, 30).step(0.1).label('Eccentricity').suffix('mm').showIf(fitted),
       ring: f
         .number(0)
@@ -42,7 +42,7 @@ export const chuckPanel: Panel<Settings> = {
     };
   },
   write: (s, c) => {
-    if (c.kind === 'none') return { ...s, chuck: null, job: { ...s.job, wheelCount: 1, eccentricityStep: 0 } };
+    if (c.kind === 'none') return { ...s, chuck: null };
     const kind = c.kind as Chuck['kind'];
     const chuck: Chuck =
       s.chuck === null
@@ -52,4 +52,4 @@ export const chuckPanel: Panel<Settings> = {
           : { kind, eccentricity: c.eccentricity as number, ring: c.ring as number, wheel: c.wheel as number };
     return { ...s, chuck, job: { ...s.job, wheelCount: c.wheelCount as number, eccentricityStep: c.eccentricityStep as number } };
   },
-};
+});

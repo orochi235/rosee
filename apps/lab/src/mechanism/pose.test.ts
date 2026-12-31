@@ -1,6 +1,6 @@
 import { computeToolpaths, PRESETS } from 'rosee';
 import { describe, expect, it } from 'vitest';
-import { at } from '../playhead';
+import { at } from '../cut/playhead';
 import { followingRubber, machinePose, workToMachine } from './pose';
 import { cutPath, cutTo } from './trail';
 

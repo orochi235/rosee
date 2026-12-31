@@ -1,5 +1,5 @@
 import { type Cutter, grooveWidth } from '../cutter/cutter.js';
-import { sheetPeriod } from '../surface/surface.js';
+import { type SheetBounds, sheetPeriod, sheetWindow } from '../surface/surface.js';
 import type { Toolpaths } from '../toolpath/toolpath.js';
 
 /** One pass as triangles (u, v, h per vertex, mm), laid out segment by
@@ -7,12 +7,6 @@ import type { Toolpaths } from '../toolpath/toolpath.js';
 export interface PassMesh {
   vertices: Float32Array;
   vertsPerSegment: number;
-}
-
-/** A rectangle of the sheet, mm. */
-export interface SheetBounds {
-  u: [number, number];
-  v: [number, number];
 }
 
 export interface CarveMesh {
@@ -94,10 +88,6 @@ export function carveMesh(t: Toolpaths, cutter: Cutter): CarveMesh {
     return { vertices, vertsPerSegment };
   });
   const floor = deepest < 0 ? deepest * 1.25 : -1;
-  if (period > 0) {
-    if (!(vMin <= vMax)) vMin = vMax = 0;
-    return { passes, bounds: { u: [-period / 2, period / 2], v: [vMin - 0.5, vMax + 0.5] }, period, floor };
-  }
-  const e = extent * 1.02 + 0.5;
-  return { passes, bounds: { u: [-e, e], v: [-e, e] }, period: 0, floor };
+  if (!(vMin <= vMax)) vMin = vMax = 0;
+  return { passes, bounds: sheetWindow(t.surface, [vMin - 0.5, vMax + 0.5], extent * 1.02 + 0.5), period, floor };
 }

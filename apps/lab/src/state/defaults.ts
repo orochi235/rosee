@@ -3,8 +3,11 @@ import { type Chuck, type Engine, type ProfilePoint, type Pump, type Rubber, typ
 export type SimpleWave = Exclude<Wave, { kind: 'compound' }>;
 export type SimpleKind = SimpleWave['kind'];
 
+/** The kinds a table keyed by kind has, in its order. */
+const kindsOf = <K extends string>(table: Record<K, unknown>): K[] => Object.keys(table) as K[];
+
 /** The wave kinds the sidebar edits, in its order. */
-export const SIMPLE_KINDS: SimpleKind[] = ['sine', 'flat', 'petal', 'scallop', 'drawn'];
+export const SIMPLE_KINDS: SimpleKind[] = kindsOf(WAVE_PARAMS);
 
 /** The lobe a newly drawn rosette starts from. */
 export const DEFAULT_POINTS: ProfilePoint[] = [
@@ -25,6 +28,7 @@ export const RUBBERS: { [S in Rubber['shape']]: Extract<Rubber, { shape: S }> } 
   round: { shape: 'round', radius: 1 },
   flat: { shape: 'flat', width: 6 },
 };
+export const RUBBER_SHAPES = kindsOf(RUBBERS);
 
 /** The pumping rosette the sidebar turns on. */
 export const DEFAULT_PUMP: Pump = {
@@ -38,6 +42,7 @@ export const DEFAULT_CHUCKS: { [K in Chuck['kind']]: Extract<Chuck, { kind: K }>
   eccentric: { kind: 'eccentric', eccentricity: 8, wheel: 0 },
   elliptical: { kind: 'elliptical', eccentricity: 4, ring: 0, wheel: 0 },
 };
+export const CHUCK_KINDS = kindsOf(DEFAULT_CHUCKS);
 
 /** Each surface as it starts when chosen. */
 export const DEFAULT_SURFACES: { [K in Surface['kind']]: Extract<Surface, { kind: K }> } = {
@@ -45,9 +50,11 @@ export const DEFAULT_SURFACES: { [K in Surface['kind']]: Extract<Surface, { kind
   cylinder: { kind: 'cylinder', radius: 10, length: 24 },
   dome: { kind: 'dome', radius: 30, rim: 20 },
 };
+export const SURFACE_KINDS = kindsOf(DEFAULT_SURFACES);
 
 /** Each engine as it starts when chosen. */
 export const DEFAULT_ENGINES: { [K in Engine['kind']]: Extract<Engine, { kind: K }> } = {
   rose: { kind: 'rose' },
   straight: { kind: 'straight', stroke: 30 },
 };
+export const ENGINE_KINDS = kindsOf(DEFAULT_ENGINES);

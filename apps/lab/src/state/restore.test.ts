@@ -1,7 +1,7 @@
 import { computeToolpaths, PRESETS } from 'rosee';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CHUCKS, DEFAULT_POINTS, DEFAULT_PUMP } from './defaults';
-import { chuckPanel, cutPanel, lookPanel, pumpPanel, rosettePanel, rubberPanel } from './panels';
+import { chuckPanel, cutPanel, lookPanel, pumpPanel, rosettePanel, rubberPanel } from '../sidebar/panels';
 import { restore } from './restore';
 import { DEFAULT_LOOK, type LabState } from './state';
 

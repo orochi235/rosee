@@ -2,7 +2,7 @@ import { Plot2D } from '@weasel-js/ui';
 import type { Surface, Toolpaths } from 'rosee';
 import { useMemo, useRef } from 'react';
 import { useElementSize } from '../hooks/useElementSize';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 
 interface Series {
   label: string;

@@ -1,7 +1,7 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import type { Engine, Rubber, Settings } from 'rosee';
-import { RUBBERS } from '../defaults';
-import type { Panel } from './panel';
+import type { Engine, Rubber } from 'rosee';
+import { ENGINE_KINDS, RUBBER_SHAPES, RUBBERS } from '../../state/defaults';
+import { settingsPanel } from './panel';
 
 const rubberRead = (r: Rubber) => ({
   shape: r.shape,
@@ -15,11 +15,11 @@ const rubberWrite = (c: Record<string, unknown>): Rubber =>
 /** What the frame rocks below, as the sidebar names it on each engine. */
 const AXES: Record<Engine['kind'], string> = { rose: 'spindle', straight: 'arbor' };
 
-export const rubberPanel: Panel<Settings> = {
+export const rubberPanel = settingsPanel({
   title: 'Rubber and headstock',
   schema: resolveConfigSchema(
     f.schema({
-      shape: f.enum<string>('round', ['round', 'flat']).label('Rubber'),
+      shape: f.enum<string>('round', RUBBER_SHAPES).label('Rubber'),
       radius: f
         .number(1)
         .range(0, 10)
@@ -36,7 +36,7 @@ export const rubberPanel: Panel<Settings> = {
         .suffix('mm')
         .showIf((c) => c.shape === 'flat'),
       ...Object.fromEntries(
-        (Object.keys(AXES) as Engine['kind'][]).map((kind) => [
+        ENGINE_KINDS.map((kind) => [
           `pivot_${kind}`,
           f
             .number(150)
@@ -53,7 +53,7 @@ export const rubberPanel: Panel<Settings> = {
   read: (s) => ({
     ...rubberRead(s.rubber),
     engine: s.engine.kind,
-    ...Object.fromEntries(Object.keys(AXES).map((kind) => [`pivot_${kind}`, s.pivotDistance])),
+    ...Object.fromEntries(ENGINE_KINDS.map((kind) => [`pivot_${kind}`, s.pivotDistance])),
   }),
   write: (s, c) => ({ ...s, rubber: rubberWrite(c), pivotDistance: c[`pivot_${s.engine.kind}`] as number }),
-};
+});

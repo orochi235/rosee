@@ -1,5 +1,5 @@
-import { deg, grooveWidth, type Settings, type Toolpaths } from 'rosee';
-import type { PlayheadAt } from '../playhead';
+import { deg, eccentricityOf, grooveWidth, type Settings, type Toolpaths } from 'rosee';
+import type { PlayheadAt } from '../cut/playhead';
 import type { MachinePose } from './pose';
 
 export type PartKey =
@@ -15,9 +15,6 @@ export type PartKey =
   | 'ring'
   | 'carriage'
   | 'gearing';
-
-/** Every part, in the order the parts lists show them. */
-export const ALL_PARTS: PartKey[] = ['rosette', 'rubber', 'headstock', 'pivot', 'spindle', 'work', 'cutter', 'bed', 'chuck', 'ring', 'carriage', 'gearing'];
 
 const FITTED: PartKey[] = ['chuck', 'ring', 'carriage', 'gearing'];
 
@@ -83,6 +80,11 @@ export const PARTS: Record<PartKey, PartText> = {
     what: 'A V graver held still on the slide rest, square to the surface.',
     how: 'It cuts a groove as wide as its V at that depth. Its V stays square to the machine, so a groove narrows where the path climbs steeply.',
   },
+  bed: {
+    title: 'Bed',
+    what: 'The fixed frame of the machine.',
+    how: 'The rubber and slide rest are fixed to it; everything that moves is measured against it.',
+  },
   chuck: {
     title: 'Chuck',
     what: 'A slide on the spindle nose that holds the work off the spindle axis.',
@@ -92,11 +94,6 @@ export const PARTS: Record<PartKey, PartText> = {
     title: 'Ring',
     what: 'The elliptical chuck’s ring, bolted to the headstock off the spindle axis.',
     how: 'Blocks on the slide ride the ring, so as the spindle turns the slide is pushed out and back by the ring’s offset. The ring angle sets which way the ellipse lies.',
-  },
-  bed: {
-    title: 'Bed',
-    what: 'The fixed frame of the machine.',
-    how: 'The rubber and slide rest are fixed to it; everything that moves is measured against it.',
   },
   carriage: {
     title: 'Carriage',
@@ -109,6 +106,9 @@ export const PARTS: Record<PartKey, PartText> = {
     how: 'The pinion’s pitch circle is the stroke divided by 2π, so one turn of the arbor rolls the carriage exactly one stroke.',
   },
 };
+
+/** Every part, in the order the parts lists show them. */
+export const ALL_PARTS = Object.keys(PARTS) as PartKey[];
 
 /** Where a straight-line engine's part differs from the rose engine's. */
 const STRAIGHT: Partial<Record<PartKey, PartText>> = {
@@ -193,14 +193,14 @@ export function liveLine(part: PartKey, c: LiveContext): string {
       const ch = s.chuck;
       if (!ch || !pose.chuck) return '';
       const wheel = `wheel ${f1(deg(pose.chuck.wheel))}°`;
-      const e = ch.eccentricity + pass.pass.eccentricity;
+      const e = eccentricityOf(ch, pass.pass);
       return ch.kind === 'eccentric'
         ? `eccentric · ${f2(e)} mm off center · ${wheel}`
         : `elliptical · slide ${f2(pose.chuck.slide)} of ±${f2(e)} mm · ${wheel}`;
     }
     case 'ring':
       return s.chuck?.kind === 'elliptical'
-        ? `${f2(s.chuck.eccentricity + pass.pass.eccentricity)} mm off the spindle toward ${f1(s.chuck.ring)}°`
+        ? `${f2(eccentricityOf(s.chuck, pass.pass))} mm off the spindle toward ${f1(s.chuck.ring)}°`
         : '';
     case 'bed':
       return '';

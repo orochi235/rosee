@@ -1,16 +1,16 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import type { Settings, Surface } from 'rosee';
-import { DEFAULT_SURFACES } from '../defaults';
-import type { Panel } from './panel';
+import type { Surface } from 'rosee';
+import { DEFAULT_SURFACES, SURFACE_KINDS } from '../../state/defaults';
+import { settingsPanel } from './panel';
 
 const curved = (c: Record<string, unknown>) => c.kind !== 'flat';
 
-export const surfacePanel: Panel<Settings> = {
+export const surfacePanel = settingsPanel({
   title: 'Surface',
   schema: resolveConfigSchema(
     f.schema({
       kind: f
-        .enum<string>('flat', ['flat', 'cylinder', 'dome'])
+        .enum<string>('flat', SURFACE_KINDS)
         .label('Surface')
         .describe('A flat face, a barrel cut round its side, or a dome cut with the graver kept square to it.')
         ,
@@ -51,4 +51,4 @@ export const surfacePanel: Panel<Settings> = {
     else surface = { kind, radius: c.radius as number, rim: Math.min(c.rim as number, c.radius as number) };
     return { ...s, surface };
   },
-};
+});

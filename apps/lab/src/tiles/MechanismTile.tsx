@@ -9,7 +9,7 @@ import { pickTop } from '../mechanism/pickTop';
 import type { MachinePose } from '../mechanism/pose';
 import { cutPath, cutTo } from '../mechanism/trail';
 import { PALETTE } from '../palette';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 import { Tabs } from '../Tabs';
 
 const TABS = ['Top', 'Side', 'Contact'] as const;

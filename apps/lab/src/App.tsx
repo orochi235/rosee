@@ -1,12 +1,12 @@
 import { bareOf, Lab, type LabContribution, type TrialContribution, TrialTransport, useTrialClock } from '@weasel-js/labkit';
 import { useLayoutEffect } from 'react';
-import { cutClock, FIGURE_PACE, followCut, LAB_PACE, speedLabel } from './cut';
-import { CutReadout } from './CutReadout';
+import { cutClock, FIGURE_PACE, followCut, LAB_PACE, speedLabel } from './cut/cut';
+import { CutReadout } from './cut/CutReadout';
 import { ErrorBoundary } from './ErrorBoundary';
-import { initialState, resetToDefault } from './link';
+import { initialState, resetToDefault } from './state/link';
 import { makeInstruments, TILES } from './instruments';
-import { LabStateProvider, useLabState } from './labState';
-import { Sidebar } from './Sidebar';
+import { LabStateProvider, useLabState } from './state/labState';
+import { Sidebar } from './sidebar/Sidebar';
 
 /** `?bare` presents the cut replaying, with the machine beside it once the frame is wide; `?bare=still`
  *  presents the finished cut alone, for a capture (a time after it, `still=<ms>`, is not read: the
