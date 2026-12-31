@@ -1,4 +1,4 @@
-import { type Chuck, type Engine, PRESETS, type PresetName, type Pump, type Rosette, type Rubber, type Settings, type Surface, type Wave } from 'rosee';
+import { type Chuck, type Engine, legalSettings, PRESETS, type PresetName, type Pump, type Rosette, type Rubber, type Settings, type Surface, type Wave } from 'rosee';
 import { METALS } from 'rosee/gl';
 import { DEFAULT_CHUCKS, DEFAULT_ENGINES, DEFAULT_PUMP, DEFAULT_SURFACES, defaultWave, RUBBERS, SIMPLE_KINDS } from './defaults';
 import { DEFAULT_STATE, type LabState, type Look, OUTPUT_MODES, RESOLUTIONS } from './state';
@@ -76,17 +76,7 @@ function surface(raw: unknown, fallback: Surface): Surface {
   return numbers(raw, DEFAULT_SURFACES[kind]);
 }
 
-/** Settings from a hash. A job that repeats the wheel or steps the
- *  eccentricity with no chuck to do it is set back, since the sidebar hides
- *  those fields without a chuck and could not undo them; and a straight-line
- *  engine, which the sidebar shows no chuck or surface for, gets neither. */
 function settings(raw: Raw): Settings {
-  const read = fields(raw);
-  const s = read.engine.kind === 'straight' ? { ...read, chuck: null, surface: DEFAULT_SURFACES.flat } : read;
-  return s.chuck ? s : { ...s, job: { ...s.job, wheelCount: 1, eccentricityStep: 0 } };
-}
-
-function fields(raw: Raw): Settings {
   const d = DEFAULT_STATE.settings;
   return {
     engine: engine(raw.engine, d.engine),
@@ -115,10 +105,11 @@ function look(raw: unknown): Look {
 
 /** A lab state from a hash someone may have edited by hand or saved from an
  *  older lab: every field the hash gets wrong or leaves out falls back to the
- *  default. Values of the right type but out of range are left for
- *  `computeToolpaths` to refuse, which the lab shows. */
+ *  default, and whatever its machine cannot have fitted is taken off, since
+ *  the sidebar hides the controls that could. Values of the right type but
+ *  out of range are left for `computeToolpaths` to refuse, which the lab shows. */
 export function restore(raw: unknown): LabState | null {
   if (!isObject(raw) || !isObject(raw.settings)) return null;
   const preset = typeof raw.preset === 'string' && Object.hasOwn(PRESETS, raw.preset) ? (raw.preset as PresetName) : '';
-  return { preset, settings: settings(raw.settings), look: look(raw.look) };
+  return { preset, settings: legalSettings(settings(raw.settings)).settings, look: look(raw.look) };
 }

@@ -1,4 +1,5 @@
 import { TAU } from '../angle.js';
+import type { Issue } from '../issue.js';
 
 /** The stock's surface, in mm. A face is cut flat on; a barrel is a cylinder
  *  of `radius` and `length` along the spindle from the face; a dome is a cap
@@ -102,11 +103,19 @@ export function reachOf(s: Surface): number {
   }
 }
 
-/** Throws unless the surface's sizes make a solid. */
-export function checkSurface(s: Surface): void {
-  if (s.kind === 'flat') return;
-  if (!(s.radius > 0)) throw new Error(`the ${s.kind === 'cylinder' ? 'barrel' : 'dome'}'s radius must be positive, got ${s.radius}`);
-  if (s.kind === 'cylinder' && !(s.length > 0)) throw new Error(`the barrel's length must be positive, got ${s.length}`);
-  if (s.kind === 'dome' && !(s.rim > 0 && s.rim <= s.radius))
-    throw new Error(`the dome's rim must be from 0 to its radius, ${s.radius} mm, got ${s.rim}`);
+export type SurfacePath = 'surface.radius' | 'surface.length' | 'surface.rim';
+
+/** The surface's sizes that keep it from making a solid. */
+export function surfaceIssues(s: Surface): Issue<SurfacePath>[] {
+  if (s.kind === 'flat') return [];
+  const issues: Issue<SurfacePath>[] = [];
+  const name = s.kind === 'cylinder' ? 'barrel' : 'dome';
+  const solid = s.radius > 0;
+  if (!solid) issues.push({ setting: 'surface.radius', message: `the ${name}'s radius must be positive, got ${s.radius}` });
+  if (s.kind === 'cylinder' && !(s.length > 0))
+    issues.push({ setting: 'surface.length', message: `the barrel's length must be positive, got ${s.length}` });
+  // The rim is measured against the radius, so a bad radius leaves nothing to say of it.
+  if (s.kind === 'dome' && solid && !(s.rim > 0 && s.rim <= s.radius))
+    issues.push({ setting: 'surface.rim', message: `the dome's rim must be from 0 to its radius, ${s.radius} mm, got ${s.rim}` });
+  return issues;
 }

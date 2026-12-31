@@ -4,7 +4,7 @@ export { type Cutter, grooveWidth } from './cutter/cutter.js';
 export { type SvgOptions, toolpathsSvg } from './export/svg.js';
 export { expandJob, type Job, type Pass, passCount } from './job/job.js';
 export { type Chuck, slideAt, wheelOf } from './machine/chuck.js';
-export { carriageAt, type Engine, roseEngine } from './machine/engine.js';
+export { carriageAt, type Engine, roseEngine, turnsWork } from './machine/engine.js';
 export {
   carriageToHeadstock,
   chuckToHeadstock,
@@ -42,7 +42,6 @@ export {
   traceLoops,
 } from './rosette/import/index.js';
 export {
-  checkSurface,
   flatFace,
   fromSheet,
   type Graver,
@@ -53,6 +52,7 @@ export {
   toSheet,
   type Vec3,
 } from './surface/surface.js';
-export type { Pump, Settings } from './toolpath/settings.js';
+export { type LegalSettings, legalSettings, type SettingIssue, type SettingPath } from './toolpath/legalSettings.js';
+export { type Pump, SAMPLE_BUDGET, SAMPLES_PER_TURN, type Settings } from './toolpath/settings.js';
 export { sheetRuns } from './toolpath/runs.js';
-export { computeToolpaths, type PassPath, SAMPLE_BUDGET, SAMPLES_PER_TURN, type Toolpaths } from './toolpath/toolpath.js';
+export { computeToolpaths, type PassPath, type Toolpaths } from './toolpath/toolpath.js';

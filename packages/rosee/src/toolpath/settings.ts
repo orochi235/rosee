@@ -32,3 +32,10 @@ export interface Settings {
   job: Job;
   samplesPerTurn: number;
 }
+
+/** The samples per turn a job may ask for. */
+export const SAMPLES_PER_TURN = { min: 16, max: 16384 };
+
+/** The most samples, over every pass, one job may hold. Each costs a few
+ *  hundred bytes once meshed for the carve. */
+export const SAMPLE_BUDGET = 1_000_000;

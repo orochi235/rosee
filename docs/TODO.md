@@ -1,14 +1,10 @@
 # TODO
 
-## Toolpath settings are validated only by throwing mid-sample
+## The sidebar shows only the first thing wrong with the settings
 
-`packages/rosee/src/toolpath/toolpath.ts` checks the sample count (a whole number in range, under
-the sample budget), the surface, and engine and chuck combinations, but each check throws a plain
-`Error` with an English message from inside the toolpath call. The lab and SVG export can only catch
-the first failure as text; they can't grey out the control at fault or list every problem at once.
-A public step that resolves and validates settings first, returning either resolved settings (with
-units) or structured diagnostics naming the setting, would serve the lab, export, and the toolpath
-call alike. A design change to the public API. (filed 2026-11-15 from automated review)
+`legalSettings` (`packages/rosee/src/toolpath/legalSettings.ts`) lists every setting out of range, each with its path
+in `Settings`, but the lab still shows the one message `computeToolpaths` throws, above the sidebar. The panels could
+mark each control at fault instead. (filed 2026-11-15 from automated review, narrowed 2026-12-31)
 
 ## Drop the trial-theme override once labkit's presentation clears it
 

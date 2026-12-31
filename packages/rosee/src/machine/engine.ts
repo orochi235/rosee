@@ -8,6 +8,11 @@ export type Engine = { kind: 'rose' } | { kind: 'straight'; stroke: number };
 
 export const roseEngine: Engine = { kind: 'rose' };
 
+/** Whether the engine turns the work on its spindle, so it can hold it in a
+ *  chuck and cut a curved surface. A straight-line engine's carriage holds a
+ *  flat plate and nothing else. */
+export const turnsWork = (e: Engine): boolean => e.kind === 'rose';
+
 /** The straight-line engine's carriage at rosette angle `angle` radians: the
  *  work's travel along the frame's y axis, mm, centered on the stroke so the
  *  turn's middle is at 0. */

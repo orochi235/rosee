@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Settings } from 'rosee';
-import type { Panel } from './panel';
+import { settingsPanel } from './panel';
 
 /** What `Pass.at` measures, as the sidebar labels it: on each surface of a
  *  rose engine, and across the stroke of a straight-line engine. */
@@ -26,7 +26,7 @@ function positions(key: 'from' | 'to', label: string, def: number) {
   );
 }
 
-export const cutPanel: Panel<Settings> = {
+export const cutPanel = settingsPanel({
   title: 'Cutter and job',
   schema: resolveConfigSchema(
     f.schema({
@@ -68,4 +68,4 @@ export const cutPanel: Panel<Settings> = {
     },
     samplesPerTurn: c.samplesPerTurn as number,
   }),
-};
+});

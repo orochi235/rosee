@@ -1,5 +1,5 @@
 import { ControlPanel, useTrialClock } from '@weasel-js/labkit';
-import { type Engine, PRESETS, type PresetName, type Settings, toolpathsSvg } from 'rosee';
+import { type Engine, PRESETS, type PresetName, type Settings, toolpathsSvg, turnsWork } from 'rosee';
 import { useRef } from 'react';
 import { chuckPanel, cutPanel, enginePanel, lookPanel, type Panel, pumpPanel, rosettePanel, rubberPanel, surfacePanel } from './panels';
 import { shareLink } from '../state/link';
@@ -150,7 +150,7 @@ export function Sidebar() {
       )}
       <Section panel={rubberPanel} value={settings} onChange={setSettings} />
       <Section panel={pumpPanel} value={settings} onChange={setSettings} />
-      {settings.engine.kind === 'rose' && (
+      {turnsWork(settings.engine) && (
         <>
           <Section panel={chuckPanel} value={settings} onChange={setSettings} />
           <Section panel={surfacePanel} value={settings} onChange={setSettings} />

@@ -1,11 +1,11 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import type { Settings, Surface } from 'rosee';
+import type { Surface } from 'rosee';
 import { DEFAULT_SURFACES } from '../../state/defaults';
-import type { Panel } from './panel';
+import { settingsPanel } from './panel';
 
 const curved = (c: Record<string, unknown>) => c.kind !== 'flat';
 
-export const surfacePanel: Panel<Settings> = {
+export const surfacePanel = settingsPanel({
   title: 'Surface',
   schema: resolveConfigSchema(
     f.schema({
@@ -51,4 +51,4 @@ export const surfacePanel: Panel<Settings> = {
     else surface = { kind, radius: c.radius as number, rim: Math.min(c.rim as number, c.radius as number) };
     return { ...s, surface };
   },
-};
+});

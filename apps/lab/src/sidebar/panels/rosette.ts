@@ -1,7 +1,7 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import { type Rosette, type Settings, WAVE_PARAMS } from 'rosee';
+import { type Rosette, WAVE_PARAMS } from 'rosee';
 import { defaultWave, SIMPLE_KINDS as KINDS, type SimpleKind, type SimpleWave } from '../../state/defaults';
-import { num, type Panel } from './panel';
+import { num, settingsPanel } from './panel';
 
 /** Every kind's params in one schema, each shown only for the kinds that have it. */
 function waveFields() {
@@ -34,7 +34,7 @@ function rosetteWrite(r: Rosette, c: Record<string, unknown>): Rosette {
   return { radius: typeof c.radius === 'number' ? c.radius : r.radius, wave };
 }
 
-export const rosettePanel: Panel<Settings> = {
+export const rosettePanel = settingsPanel({
   title: 'Rosette',
   schema: resolveConfigSchema(
     f.schema({
@@ -45,4 +45,4 @@ export const rosettePanel: Panel<Settings> = {
   ),
   read: (s) => rosetteRead(s.rosette),
   write: (s, c) => ({ ...s, rosette: rosetteWrite(s.rosette, c) }),
-};
+});
