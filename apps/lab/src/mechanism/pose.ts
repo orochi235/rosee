@@ -2,6 +2,7 @@ import {
   carriageToHeadstock,
   type Chuck,
   chuckToHeadstock,
+  eccentricityOf,
   type Graver,
   graverAt,
   headstockToMachine,
@@ -122,8 +123,7 @@ function stockRadius(s: Settings, t: Toolpaths): number {
   if (s.engine.kind === 'straight') return plateReach(plateOf(t));
   let stock = stocks.get(t);
   if (stock === undefined) {
-    const c = s.chuck;
-    const eccentricity = c ? Math.max(...t.passes.map((q) => Math.abs(c.eccentricity + q.pass.eccentricity))) : 0;
+    const eccentricity = Math.max(...t.passes.map((q) => Math.abs(eccentricityOf(s.chuck, q.pass))));
     stock = Math.max(s.job.from, s.job.to) + eccentricity + 1;
     stocks.set(t, stock);
   }
@@ -148,7 +148,7 @@ export function machinePose(s: Settings, t: Toolpaths, at: PlayheadAt): MachineP
   const c = s.chuck;
   const stock = stockRadius(s, t);
   const graver = graverAt(s.surface, path.pass.at, path.pass.depth);
-  const e = c ? c.eccentricity + path.pass.eccentricity : 0;
+  const e = eccentricityOf(c, path.pass);
   const chuck: ChuckPose | null = c && {
     kind: c.kind,
     slide,

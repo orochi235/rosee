@@ -1,4 +1,4 @@
-import { deg, grooveWidth, type Settings, type Toolpaths } from 'rosee';
+import { deg, eccentricityOf, grooveWidth, type Settings, type Toolpaths } from 'rosee';
 import type { PlayheadAt } from '../cut/playhead';
 import type { MachinePose } from './pose';
 
@@ -193,14 +193,14 @@ export function liveLine(part: PartKey, c: LiveContext): string {
       const ch = s.chuck;
       if (!ch || !pose.chuck) return '';
       const wheel = `wheel ${f1(deg(pose.chuck.wheel))}°`;
-      const e = ch.eccentricity + pass.pass.eccentricity;
+      const e = eccentricityOf(ch, pass.pass);
       return ch.kind === 'eccentric'
         ? `eccentric · ${f2(e)} mm off center · ${wheel}`
         : `elliptical · slide ${f2(pose.chuck.slide)} of ±${f2(e)} mm · ${wheel}`;
     }
     case 'ring':
       return s.chuck?.kind === 'elliptical'
-        ? `${f2(s.chuck.eccentricity + pass.pass.eccentricity)} mm off the spindle toward ${f1(s.chuck.ring)}°`
+        ? `${f2(eccentricityOf(s.chuck, pass.pass))} mm off the spindle toward ${f1(s.chuck.ring)}°`
         : '';
     case 'bed':
       return '';

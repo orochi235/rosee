@@ -1,3 +1,4 @@
+import { eccentricityOf } from '../machine/chuck.js';
 import type { Toolpaths } from '../toolpath/toolpath.js';
 import type { Surface } from '../surface/surface.js';
 import type { Settings } from '../toolpath/settings.js';
@@ -154,7 +155,7 @@ export function describe(s: Settings, toolpaths: Toolpaths, pass: number, o: Des
     chain.push({ id: 'slide', lhs: carriage, rhs: carriageValue, kind: 'formula', unit: 'mm', note: 'The carriage slides the work L every turn of the rosette.' });
     work = rot(index, sub(tip, vec(num(0), carriage)));
   } else if (ch) {
-    const e = param(name('e'), ch.eccentricity + p.eccentricity);
+    const e = param(name('e'), eccentricityOf(ch, p));
     const slideValue = ch.kind === 'eccentric' ? e : mul(e, cos(sub(sub(theta, index), param(name('ring'), ch.ring, true))));
     const slide = alias(sym('s'), slideValue);
     chain.push({ id: 'slide', lhs: slide, rhs: slideValue, kind: 'formula', unit: 'mm' });

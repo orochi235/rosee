@@ -3,7 +3,7 @@ export { CONTACT_SAMPLES, type ContactTable, contactTable, reachAt, type Rubber,
 export { type Cutter, grooveWidth } from './cutter/cutter.js';
 export { type SvgOptions, toolpathsSvg } from './export/svg.js';
 export { expandJob, type Job, type Pass, passCount } from './job/job.js';
-export { type Chuck, slideAt, wheelOf } from './machine/chuck.js';
+export { type Chuck, eccentricityOf, slideAt, wheelOf } from './machine/chuck.js';
 export { carriageAt, type Engine, roseEngine, turnsWork } from './machine/engine.js';
 export {
   carriageToHeadstock,

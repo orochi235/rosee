@@ -10,10 +10,14 @@ export type Chuck =
   | { kind: 'eccentric'; eccentricity: number; wheel: number }
   | { kind: 'elliptical'; eccentricity: number; ring: number; wheel: number };
 
+/** How far off the spindle axis the chuck is set for a pass, mm: the work's
+ *  offset on an eccentric chuck, the ring's on an elliptical one. */
+export const eccentricityOf = (chuck: Chuck | null, pass: Pass): number => (chuck ? chuck.eccentricity + pass.eccentricity : 0);
+
 /** The work's offset along the slide, mm, with the slide pointing
  *  `slideAngle` radians (spindle − index) round the headstock. */
 export function slideAt(chuck: Chuck, pass: Pass, slideAngle: number): number {
-  const e = chuck.eccentricity + pass.eccentricity;
+  const e = eccentricityOf(chuck, pass);
   return chuck.kind === 'eccentric' ? e : e * Math.cos(slideAngle - rad(chuck.ring));
 }
 
