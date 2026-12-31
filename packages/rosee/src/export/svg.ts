@@ -1,4 +1,5 @@
 import { sheetPeriod } from '../surface/surface.js';
+import { cutExtent } from '../toolpath/extent.js';
 import { sheetRuns } from '../toolpath/runs.js';
 import type { Toolpaths } from '../toolpath/toolpath.js';
 
@@ -31,22 +32,11 @@ const escape = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&l
  *  polyline per pass (more where a pass crosses a barrel's seam), v up. */
 export function toolpathsSvg(t: Toolpaths, options: SvgOptions = {}): string {
   const { strokeWidth = 0.02, stroke = 'black', background = null, tolerance = 0.001, upTo, metadata } = options;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const p of t.passes) {
-    for (let i = 0; i < p.uvh.length; i += 3) {
-      minX = Math.min(minX, p.uvh[i]);
-      maxX = Math.max(maxX, p.uvh[i]);
-      minY = Math.min(minY, -p.uvh[i + 1]);
-      maxY = Math.max(maxY, -p.uvh[i + 1]);
-    }
-  }
-  if (minX > maxX) minX = maxX = minY = maxY = 0;
+  // The page's y runs down, the sheet's v up.
+  const { u: [minX, maxX], v: [bottom, top] } = cutExtent(t);
   const pad = 1;
   const w = maxX - minX + 2 * pad;
-  const h = maxY - minY + 2 * pad;
+  const h = top - bottom + 2 * pad;
   const lines: string[] = [];
   for (const [k, p] of t.passes.entries()) {
     if (upTo && k > upTo.pass) break;
@@ -62,7 +52,7 @@ export function toolpathsSvg(t: Toolpaths, options: SvgOptions = {}): string {
       lines.push(`<polyline points="${pts.join(' ')}"/>`);
     }
   }
-  const box = [minX - pad, minY - pad, w, h].map((v) => v.toFixed(DECIMALS));
+  const box = [minX - pad, -top - pad, w, h].map((v) => v.toFixed(DECIMALS));
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w.toFixed(DECIMALS)}mm" height="${h.toFixed(DECIMALS)}mm" viewBox="${box.join(' ')}">`,
     ...(metadata === undefined ? [] : [`<metadata>${escape(metadata)}</metadata>`]),

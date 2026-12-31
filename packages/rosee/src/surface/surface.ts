@@ -90,6 +90,20 @@ export function fromSheet(s: Surface, u: number, v: number, h: number): Vec3 {
  *  that does not wrap. */
 export const sheetPeriod = (s: Surface): number => (s.kind === 'cylinder' ? TAU * s.radius : 0);
 
+/** A rectangle of the sheet, mm. */
+export interface SheetBounds {
+  u: [number, number];
+  v: [number, number];
+}
+
+/** The part of the sheet a picture of the cut covers: a barrel's whole
+ *  circumference by the length `v`, or on a face or a dome a square reaching
+ *  `reach` either side of the axis. */
+export function sheetWindow(s: Surface, v: [number, number], reach: number): SheetBounds {
+  const period = sheetPeriod(s);
+  return period > 0 ? { u: [-period / 2, period / 2], v } : { u: [-reach, reach], v: [-reach, reach] };
+}
+
 /** The farthest `at` the stock has: the barrel's length, the dome's arc to
  *  its rim; Infinity on a face. */
 export function reachOf(s: Surface): number {

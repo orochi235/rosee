@@ -47,12 +47,15 @@ export {
   type Graver,
   graverAt,
   reachOf,
+  type SheetBounds,
   sheetPeriod,
+  sheetWindow,
   type Surface,
   toSheet,
   type Vec3,
 } from './surface/surface.js';
 export { type LegalSettings, legalSettings, type SettingIssue, type SettingPath } from './toolpath/legalSettings.js';
 export { type Pump, SAMPLE_BUDGET, SAMPLES_PER_TURN, type Settings } from './toolpath/settings.js';
+export { type CutExtent, cutExtent } from './toolpath/extent.js';
 export { sheetRuns } from './toolpath/runs.js';
 export { computeToolpaths, type PassPath, type Toolpaths } from './toolpath/toolpath.js';

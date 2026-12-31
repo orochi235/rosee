@@ -2,6 +2,7 @@ import {
   carriageToHeadstock,
   type Chuck,
   chuckToHeadstock,
+  cutExtent,
   eccentricityOf,
   type Graver,
   graverAt,
@@ -95,15 +96,8 @@ const PLATE_MARGIN = 1.5;
 function plateOf(t: Toolpaths): { min: Vec2; max: Vec2 } {
   let plate = plates.get(t);
   if (!plate) {
-    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const p of t.passes)
-      for (let i = 0; i < p.uvh.length; i += 3) {
-        x0 = Math.min(x0, p.uvh[i]);
-        x1 = Math.max(x1, p.uvh[i]);
-        y0 = Math.min(y0, p.uvh[i + 1]);
-        y1 = Math.max(y1, p.uvh[i + 1]);
-      }
-    plate = { min: [x0 - PLATE_MARGIN, y0 - PLATE_MARGIN], max: [x1 + PLATE_MARGIN, y1 + PLATE_MARGIN] };
+    const { u, v } = cutExtent(t);
+    plate = { min: [u[0] - PLATE_MARGIN, v[0] - PLATE_MARGIN], max: [u[1] + PLATE_MARGIN, v[1] + PLATE_MARGIN] };
     plates.set(t, plate);
   }
   return plate;

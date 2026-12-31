@@ -1,5 +1,6 @@
 import { compile, FULLSCREEN_VERTEX } from './program.js';
-import type { CarveMesh, SheetBounds } from './mesh.js';
+import type { SheetBounds } from '../surface/surface.js';
+import type { CarveMesh } from './mesh.js';
 
 /** How far the carve has got: every pass before `pass` in full, and `pass`
  *  itself up to sample `sample`. */
