@@ -1,4 +1,4 @@
-import type { Surface } from 'rosee';
+import { fromSheet, reachOf, type Surface } from 'rosee';
 import type { Palette } from '../palette';
 import type { MachinePose } from './pose';
 
@@ -14,14 +14,12 @@ function profile(surface: Surface, stock: number, back: number): [number, number
       return [[R, 0], [-R, 0], [-R, -L], [R, -L]];
     }
     case 'dome': {
-      const S = surface.radius;
-      const top = Math.asin(Math.min(1, surface.rim / S));
-      const rimZ = -S + S * Math.cos(top);
       const cap: [number, number][] = [];
       for (let k = -24; k <= 24; k++) {
-        const g = (k / 24) * top;
-        cap.push([S * Math.sin(g), -S + S * Math.cos(g)]);
+        const [x, , z] = fromSheet(surface, (k / 24) * reachOf(surface), 0, 0);
+        cap.push([x, z]);
       }
+      const rimZ = cap[0][1];
       return [...cap, [surface.rim, rimZ - back], [-surface.rim, rimZ - back]];
     }
   }
