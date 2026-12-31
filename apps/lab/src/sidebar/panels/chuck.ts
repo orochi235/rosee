@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Chuck } from 'rosee';
-import { DEFAULT_CHUCKS } from '../../state/defaults';
+import { CHUCK_KINDS, DEFAULT_CHUCKS } from '../../state/defaults';
 import { settingsPanel } from './panel';
 
 const fitted = (c: Record<string, unknown>) => c.kind !== 'none';
@@ -9,7 +9,7 @@ export const chuckPanel = settingsPanel({
   title: 'Chuck',
   schema: resolveConfigSchema(
     f.schema({
-      kind: f.enum<string>('none', ['none', 'eccentric', 'elliptical']).label('Chuck'),
+      kind: f.enum<string>('none', ['none', ...CHUCK_KINDS]).label('Chuck'),
       eccentricity: f.number(8).range(0, 30).step(0.1).label('Eccentricity').suffix('mm').showIf(fitted),
       ring: f
         .number(0)

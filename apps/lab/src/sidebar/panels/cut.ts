@@ -1,11 +1,11 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
-import type { Settings } from 'rosee';
+import type { Settings, Surface } from 'rosee';
 import { settingsPanel } from './panel';
 
 /** What `Pass.at` measures, as the sidebar labels it: on each surface of a
  *  rose engine, and across the stroke of a straight-line engine. */
-const MEASURES = { flat: 'radius', cylinder: 'along barrel', dome: 'arc from pole', straight: 'row' } as const;
-type Measure = keyof typeof MEASURES;
+type Measure = Surface['kind'] | 'straight';
+const MEASURES: Record<Measure, string> = { flat: 'radius', cylinder: 'along barrel', dome: 'arc from pole', straight: 'row' };
 
 const measureOf = (s: Settings): Measure => (s.engine.kind === 'straight' ? 'straight' : s.surface.kind);
 

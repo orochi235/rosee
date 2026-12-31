@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Engine, Rubber } from 'rosee';
-import { RUBBERS } from '../../state/defaults';
+import { ENGINE_KINDS, RUBBER_SHAPES, RUBBERS } from '../../state/defaults';
 import { settingsPanel } from './panel';
 
 const rubberRead = (r: Rubber) => ({
@@ -19,7 +19,7 @@ export const rubberPanel = settingsPanel({
   title: 'Rubber and headstock',
   schema: resolveConfigSchema(
     f.schema({
-      shape: f.enum<string>('round', ['round', 'flat']).label('Rubber'),
+      shape: f.enum<string>('round', RUBBER_SHAPES).label('Rubber'),
       radius: f
         .number(1)
         .range(0, 10)
@@ -36,7 +36,7 @@ export const rubberPanel = settingsPanel({
         .suffix('mm')
         .showIf((c) => c.shape === 'flat'),
       ...Object.fromEntries(
-        (Object.keys(AXES) as Engine['kind'][]).map((kind) => [
+        ENGINE_KINDS.map((kind) => [
           `pivot_${kind}`,
           f
             .number(150)
@@ -53,7 +53,7 @@ export const rubberPanel = settingsPanel({
   read: (s) => ({
     ...rubberRead(s.rubber),
     engine: s.engine.kind,
-    ...Object.fromEntries(Object.keys(AXES).map((kind) => [`pivot_${kind}`, s.pivotDistance])),
+    ...Object.fromEntries(ENGINE_KINDS.map((kind) => [`pivot_${kind}`, s.pivotDistance])),
   }),
   write: (s, c) => ({ ...s, rubber: rubberWrite(c), pivotDistance: c[`pivot_${s.engine.kind}`] as number }),
 });

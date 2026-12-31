@@ -6,8 +6,9 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { build, preview } from 'vite';
 import { bareHold, bareStill, bareView, equationsTab, exportSvg, hostileHash, importOutline, importPicture, modeToggles, paceHolds, resetKey, setMode, splitZoom } from './checks.mjs';
+import { PRESETS } from '../../../packages/rosee/src/presets.ts';
 
-const PRESETS = ['swirl', 'basket', 'barleycorn', 'wheel', 'oval', 'barrel', 'dome', 'ruled', 'waves', 'flame', 'grain', 'chain', 'scales', 'lattice'];
+const NAMES = Object.keys(PRESETS);
 const root = new URL('..', import.meta.url).pathname;
 
 await build({ root, logLevel: 'warn' });
@@ -17,7 +18,7 @@ await mkdir(`${root}shots`, { recursive: true });
 const browser = await chromium.launch();
 let failed = 0;
 try {
-  for (const [i, name] of PRESETS.entries()) {
+  for (const [i, name] of NAMES.entries()) {
     const page = await browser.newPage({ viewport: { width: 1440, height: 860 } });
     const errors = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -32,7 +33,7 @@ try {
     await page.screenshot({ path: `${root}shots/${name}-part.png` });
     const ok = errors.length === 0 && banner === 0;
     if (!ok) failed++;
-    console.log(`${i + 1}/${PRESETS.length} ${name}: ${ok ? 'ok' : `FAILED ${errors.join('; ') || 'error banner shown'}`}`);
+    console.log(`${i + 1}/${NAMES.length} ${name}: ${ok ? 'ok' : `FAILED ${errors.join('; ') || 'error banner shown'}`}`);
     await page.close();
   }
   const checks = { hostileHash, modeToggles, splitZoom, bareView, bareHold, bareStill, exportSvg, resetKey, paceHolds, equationsTab, importOutline, importPicture };

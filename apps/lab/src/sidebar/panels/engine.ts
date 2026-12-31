@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Engine } from 'rosee';
-import { DEFAULT_ENGINES } from '../../state/defaults';
+import { DEFAULT_ENGINES, ENGINE_KINDS } from '../../state/defaults';
 import { settingsPanel } from './panel';
 
 const ROSE_FROM = 4;
@@ -10,7 +10,7 @@ export const enginePanel = settingsPanel({
   schema: resolveConfigSchema(
     f.schema({
       kind: f
-        .enum<string>('rose', ['rose', 'straight'])
+        .enum<string>('rose', ENGINE_KINDS)
         .label('Engine')
         .describe('A rose engine turns the work with the rosette. A straight-line engine slides it on a carriage geared to the rosette, cutting rows.')
         ,

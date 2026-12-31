@@ -16,9 +16,6 @@ export type PartKey =
   | 'carriage'
   | 'gearing';
 
-/** Every part, in the order the parts lists show them. */
-export const ALL_PARTS: PartKey[] = ['rosette', 'rubber', 'headstock', 'pivot', 'spindle', 'work', 'cutter', 'bed', 'chuck', 'ring', 'carriage', 'gearing'];
-
 const FITTED: PartKey[] = ['chuck', 'ring', 'carriage', 'gearing'];
 
 /** `base` with only the parts this machine has: the chuck's if one is
@@ -83,6 +80,11 @@ export const PARTS: Record<PartKey, PartText> = {
     what: 'A V graver held still on the slide rest, square to the surface.',
     how: 'It cuts a groove as wide as its V at that depth. Its V stays square to the machine, so a groove narrows where the path climbs steeply.',
   },
+  bed: {
+    title: 'Bed',
+    what: 'The fixed frame of the machine.',
+    how: 'The rubber and slide rest are fixed to it; everything that moves is measured against it.',
+  },
   chuck: {
     title: 'Chuck',
     what: 'A slide on the spindle nose that holds the work off the spindle axis.',
@@ -92,11 +94,6 @@ export const PARTS: Record<PartKey, PartText> = {
     title: 'Ring',
     what: 'The elliptical chuck’s ring, bolted to the headstock off the spindle axis.',
     how: 'Blocks on the slide ride the ring, so as the spindle turns the slide is pushed out and back by the ring’s offset. The ring angle sets which way the ellipse lies.',
-  },
-  bed: {
-    title: 'Bed',
-    what: 'The fixed frame of the machine.',
-    how: 'The rubber and slide rest are fixed to it; everything that moves is measured against it.',
   },
   carriage: {
     title: 'Carriage',
@@ -109,6 +106,9 @@ export const PARTS: Record<PartKey, PartText> = {
     how: 'The pinion’s pitch circle is the stroke divided by 2π, so one turn of the arbor rolls the carriage exactly one stroke.',
   },
 };
+
+/** Every part, in the order the parts lists show them. */
+export const ALL_PARTS = Object.keys(PARTS) as PartKey[];
 
 /** Where a straight-line engine's part differs from the rose engine's. */
 const STRAIGHT: Partial<Record<PartKey, PartText>> = {

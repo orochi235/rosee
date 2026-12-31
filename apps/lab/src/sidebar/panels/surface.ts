@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Surface } from 'rosee';
-import { DEFAULT_SURFACES } from '../../state/defaults';
+import { DEFAULT_SURFACES, SURFACE_KINDS } from '../../state/defaults';
 import { settingsPanel } from './panel';
 
 const curved = (c: Record<string, unknown>) => c.kind !== 'flat';
@@ -10,7 +10,7 @@ export const surfacePanel = settingsPanel({
   schema: resolveConfigSchema(
     f.schema({
       kind: f
-        .enum<string>('flat', ['flat', 'cylinder', 'dome'])
+        .enum<string>('flat', SURFACE_KINDS)
         .label('Surface')
         .describe('A flat face, a barrel cut round its side, or a dome cut with the graver kept square to it.')
         ,

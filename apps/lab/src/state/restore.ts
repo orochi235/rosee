@@ -1,6 +1,18 @@
 import { type Chuck, type Engine, legalSettings, PRESETS, type PresetName, type Pump, type Rosette, type Rubber, type Settings, type Surface, type Wave } from 'rosee';
 import { METALS } from 'rosee/gl';
-import { DEFAULT_CHUCKS, DEFAULT_ENGINES, DEFAULT_PUMP, DEFAULT_SURFACES, defaultWave, RUBBERS, SIMPLE_KINDS } from './defaults';
+import {
+  CHUCK_KINDS,
+  DEFAULT_CHUCKS,
+  DEFAULT_ENGINES,
+  DEFAULT_PUMP,
+  DEFAULT_SURFACES,
+  defaultWave,
+  ENGINE_KINDS,
+  RUBBER_SHAPES,
+  RUBBERS,
+  SIMPLE_KINDS,
+  SURFACE_KINDS,
+} from './defaults';
 import { DEFAULT_STATE, type LabState, type Look, OUTPUT_MODES, RESOLUTIONS } from './state';
 
 type Raw = Record<string, unknown>;
@@ -20,7 +32,7 @@ function numbers<T extends object>(raw: unknown, fallback: T): T {
 
 function rubber(raw: unknown, fallback: Rubber): Rubber {
   if (!isObject(raw)) return fallback;
-  const shape = oneOf(raw.shape, Object.keys(RUBBERS) as Rubber['shape'][], fallback.shape);
+  const shape = oneOf(raw.shape, RUBBER_SHAPES, fallback.shape);
   return numbers(raw, shape === fallback.shape ? fallback : RUBBERS[shape]);
 }
 
@@ -58,21 +70,21 @@ function pump(raw: unknown, fallback: Pump | null): Pump | null {
 function chuck(raw: unknown, fallback: Chuck | null): Chuck | null {
   if (raw === null) return null;
   if (!isObject(raw)) return fallback;
-  const kind = oneOf(raw.kind, Object.keys(DEFAULT_CHUCKS) as Chuck['kind'][], 'eccentric');
+  const kind = oneOf(raw.kind, CHUCK_KINDS, 'eccentric');
   return numbers(raw, DEFAULT_CHUCKS[kind]);
 }
 
 /** A hash from before engines has none, and was cut on a rose engine. */
 function engine(raw: unknown, fallback: Engine): Engine {
   if (!isObject(raw)) return fallback;
-  const kind = oneOf(raw.kind, Object.keys(DEFAULT_ENGINES) as Engine['kind'][], 'rose');
+  const kind = oneOf(raw.kind, ENGINE_KINDS, 'rose');
   return numbers(raw, DEFAULT_ENGINES[kind]);
 }
 
 /** A hash from before surfaces has none, and cuts a face as it did then. */
 function surface(raw: unknown, fallback: Surface): Surface {
   if (!isObject(raw)) return fallback;
-  const kind = oneOf(raw.kind, Object.keys(DEFAULT_SURFACES) as Surface['kind'][], 'flat');
+  const kind = oneOf(raw.kind, SURFACE_KINDS, 'flat');
   return numbers(raw, DEFAULT_SURFACES[kind]);
 }
 

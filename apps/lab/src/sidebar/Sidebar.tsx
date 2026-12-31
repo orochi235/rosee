@@ -6,13 +6,11 @@ import { shareLink } from '../state/link';
 import { importRosette } from './importRosette';
 import { useLabState } from '../state/labState';
 import { ProfileEditor } from './ProfileEditor';
+import { ENGINE_KINDS } from '../state/defaults';
 import type { Look } from '../state/state';
 import { headAt } from '../cut/useCut';
 
-const ENGINES: [Engine['kind'], string][] = [
-  ['rose', 'Rose engine'],
-  ['straight', 'Straight-line engine'],
-];
+const ENGINES: Record<Engine['kind'], string> = { rose: 'Rose engine', straight: 'Straight-line engine' };
 
 function download(text: string, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -85,8 +83,8 @@ export function Sidebar() {
           Preset
           <select value={state.preset} onChange={(e) => loadPreset(e.target.value as PresetName)}>
             {state.preset === '' && <option value="">Custom</option>}
-            {ENGINES.map(([kind, label]) => (
-              <optgroup key={kind} label={label}>
+            {ENGINE_KINDS.map((kind) => (
+              <optgroup key={kind} label={ENGINES[kind]}>
                 {(Object.keys(PRESETS) as PresetName[])
                   .filter((name) => PRESETS[name].engine.kind === kind)
                   .map((name) => (
