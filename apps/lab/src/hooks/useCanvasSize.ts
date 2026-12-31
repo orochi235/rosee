@@ -1,24 +1,11 @@
-import { type RefObject, useEffect, useState } from 'react';
+import type { RefObject } from 'react';
+import { type ElementSize, useElementSize } from './useElementSize';
 
-/** A canvas's CSS size and device pixel ratio, kept current; the canvas's
- *  backing store is resized to match. */
-export function useCanvasSize(ref: RefObject<HTMLCanvasElement | null>) {
-  const [size, setSize] = useState({ width: 0, height: 0, dpr: 1 });
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    const apply = () => {
-      const dpr = window.devicePixelRatio || 1;
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-      canvas.width = Math.max(1, Math.round(width * dpr));
-      canvas.height = Math.max(1, Math.round(height * dpr));
-      setSize({ width, height, dpr });
-    };
-    apply();
-    const ro = new ResizeObserver(apply);
-    ro.observe(canvas);
-    return () => ro.disconnect();
-  }, [ref]);
-  return size;
+/** A pixel of the canvas for every device pixel it covers. */
+function matchPixels(canvas: HTMLCanvasElement, { width, height, dpr }: ElementSize) {
+  canvas.width = Math.max(1, Math.round(width * dpr));
+  canvas.height = Math.max(1, Math.round(height * dpr));
 }
+
+/** A canvas's size, kept current, its backing store resized to match. */
+export const useCanvasSize = (ref: RefObject<HTMLCanvasElement | null>): ElementSize => useElementSize(ref, matchPixels);
