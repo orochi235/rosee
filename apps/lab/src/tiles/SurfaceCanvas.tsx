@@ -3,8 +3,8 @@ import { type Carve, carveMesh, createCarve, createPart, createShade, METALS, ty
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvasSize } from '../hooks/useCanvasSize';
 import { linear, PALETTE } from '../palette';
-import type { PlayheadAt } from '../playhead';
-import type { Look } from '../state';
+import type { PlayheadAt } from '../cut/playhead';
+import type { Look } from '../state/state';
 
 interface Props {
   toolpaths: Toolpaths;

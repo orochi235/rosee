@@ -1,11 +1,11 @@
 import { defineInstrument, type InstrumentList, type TrialClock } from '@weasel-js/labkit';
 import type { ComponentType } from 'react';
-import { CutFigure } from './CutFigure';
+import { CutFigure } from './cut/CutFigure';
 import { MachineTile } from './tiles/MachineTile';
 import { MechanismTile } from './tiles/MechanismTile';
 import { MotionTile } from './tiles/MotionTile';
 import { OutputTile } from './tiles/OutputTile';
-import { usePose, useTrialCut } from './useCut';
+import { usePose, useTrialCut } from './cut/useCut';
 
 interface TrialProps {
   clock: TrialClock | undefined;

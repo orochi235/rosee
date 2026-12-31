@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Engine, Settings } from 'rosee';
-import { DEFAULT_ENGINES, DEFAULT_SURFACES } from '../defaults';
+import { DEFAULT_ENGINES, DEFAULT_SURFACES } from '../../state/defaults';
 import type { Panel } from './panel';
 
 const ROSE_FROM = 4;

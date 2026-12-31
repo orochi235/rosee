@@ -1,5 +1,5 @@
 import { deg, grooveWidth, type Settings, type Toolpaths } from 'rosee';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 import type { MachinePose } from './pose';
 
 export type PartKey =

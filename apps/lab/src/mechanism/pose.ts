@@ -14,7 +14,7 @@ import {
   type Vec2,
   wheelOf,
 } from 'rosee';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 
 /** The chuck at one instant, machine frame. */
 export interface ChuckPose {

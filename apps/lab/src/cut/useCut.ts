@@ -1,8 +1,8 @@
 import { type TrialClock, useClockFrame } from '@weasel-js/labkit';
 import type { Toolpaths } from 'rosee';
 import { useLayoutEffect, useMemo, useState } from 'react';
-import { type LabStateValue, useLabState } from './labState';
-import { machinePose, type MachinePose } from './mechanism/pose';
+import { type LabStateValue, useLabState } from '../state/labState';
+import { machinePose, type MachinePose } from '../mechanism/pose';
 import { at, type PlayheadAt } from './playhead';
 
 /** How far through the cut the trial's clock is, 0 to 1, kept current every

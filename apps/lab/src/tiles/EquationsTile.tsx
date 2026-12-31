@@ -1,6 +1,6 @@
 import { describe, equationMathML, sampleEnv, type Settings, type Toolpaths } from 'rosee';
 import { useMemo } from 'react';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 import { equationValue } from './equationValue';
 import './equations.css';
 

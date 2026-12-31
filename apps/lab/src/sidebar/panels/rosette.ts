@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import { type Rosette, type Settings, WAVE_PARAMS } from 'rosee';
-import { defaultWave, SIMPLE_KINDS as KINDS, type SimpleKind, type SimpleWave } from '../defaults';
+import { defaultWave, SIMPLE_KINDS as KINDS, type SimpleKind, type SimpleWave } from '../../state/defaults';
 import { num, type Panel } from './panel';
 
 /** Every kind's params in one schema, each shown only for the kinds that have it. */

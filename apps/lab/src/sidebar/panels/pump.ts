@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Settings } from 'rosee';
-import { DEFAULT_PUMP, type SimpleWave } from '../defaults';
+import { DEFAULT_PUMP, type SimpleWave } from '../../state/defaults';
 import type { Panel } from './panel';
 
 export const pumpPanel: Panel<Settings> = {

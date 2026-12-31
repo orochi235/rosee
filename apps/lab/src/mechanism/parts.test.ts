@@ -1,7 +1,7 @@
 import { computeToolpaths, PRESETS } from 'rosee';
 import { expect, it } from 'vitest';
 import { ALL_PARTS, liveLine, PARTS, partsFor, partText } from './parts';
-import { at as playheadAt } from '../playhead';
+import { at as playheadAt } from '../cut/playhead';
 import { machinePose } from './pose';
 
 it('gives every part its text, and a live line for every moving part', () => {

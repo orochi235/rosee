@@ -2,12 +2,12 @@ import { ControlPanel, useTrialClock } from '@weasel-js/labkit';
 import { type Engine, PRESETS, type PresetName, type Settings, toolpathsSvg } from 'rosee';
 import { useRef } from 'react';
 import { chuckPanel, cutPanel, enginePanel, lookPanel, type Panel, pumpPanel, rosettePanel, rubberPanel, surfacePanel } from './panels';
-import { shareLink } from './link';
+import { shareLink } from '../state/link';
 import { importRosette } from './importRosette';
-import { useLabState } from './labState';
+import { useLabState } from '../state/labState';
 import { ProfileEditor } from './ProfileEditor';
-import type { Look } from './state';
-import { headAt } from './useCut';
+import type { Look } from '../state/state';
+import { headAt } from '../cut/useCut';
 
 const ENGINES: [Engine['kind'], string][] = [
   ['rose', 'Rose engine'],

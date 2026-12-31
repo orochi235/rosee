@@ -2,11 +2,11 @@ import { type TrialClock, TrialTransport } from '@weasel-js/labkit';
 import { useRef } from 'react';
 import { FIGURE_PACE, speedLabel } from './cut';
 import { CutReadout } from './CutReadout';
-import { useElementSize } from './hooks/useElementSize';
-import { useLabState } from './labState';
-import { WHOLE_MACHINE } from './mechanism/machine3d';
-import { MachineTile } from './tiles/MachineTile';
-import { OutputTile } from './tiles/OutputTile';
+import { useElementSize } from '../hooks/useElementSize';
+import { useLabState } from '../state/labState';
+import { WHOLE_MACHINE } from '../mechanism/machine3d';
+import { MachineTile } from '../tiles/MachineTile';
+import { OutputTile } from '../tiles/OutputTile';
 import { usePose, useTrialCut } from './useCut';
 
 /** Wider than this, and landscape, the machine gets the right half. */

@@ -2,7 +2,7 @@ import { computeToolpaths, PRESETS, type Vec2 } from 'rosee';
 import { describe, expect, it } from 'vitest';
 import { type Frame, toCanvas } from './drawTop';
 import { pickTop } from './pickTop';
-import { at as playheadAt } from '../playhead';
+import { at as playheadAt } from '../cut/playhead';
 import { machinePose } from './pose';
 
 describe('pickTop', () => {

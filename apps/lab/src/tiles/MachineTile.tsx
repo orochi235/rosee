@@ -6,7 +6,7 @@ import { ALL_PARTS, partsFor } from '../mechanism/parts';
 import { type CameraPlacement, CLOSE_UP, createMachineScene, type MachineScene } from '../mechanism/machine3d';
 import type { MachinePose } from '../mechanism/pose';
 import { cutPath, cutTo } from '../mechanism/trail';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 
 export function MachineTile({
   settings,

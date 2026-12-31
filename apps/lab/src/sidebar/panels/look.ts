@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import { METALS } from 'rosee/gl';
-import { DEFAULT_LOOK as D, type Look, OUTPUT_MODES, RESOLUTIONS } from '../state';
+import { DEFAULT_LOOK as D, type Look, OUTPUT_MODES, RESOLUTIONS } from '../../state/state';
 import type { Panel } from './panel';
 
 export const lookPanel: Panel<Look> = {

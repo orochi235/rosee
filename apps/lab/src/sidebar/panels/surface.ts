@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Settings, Surface } from 'rosee';
-import { DEFAULT_SURFACES } from '../defaults';
+import { DEFAULT_SURFACES } from '../../state/defaults';
 import type { Panel } from './panel';
 
 const curved = (c: Record<string, unknown>) => c.kind !== 'flat';

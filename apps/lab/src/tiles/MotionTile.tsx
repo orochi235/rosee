@@ -1,6 +1,6 @@
 import type { Settings, Toolpaths } from 'rosee';
 import { useState } from 'react';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 import { Tabs } from '../Tabs';
 import { EquationsTile } from './EquationsTile';
 import { PlotsTile } from './PlotsTile';

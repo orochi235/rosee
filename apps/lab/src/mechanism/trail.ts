@@ -1,5 +1,5 @@
 import { fromSheet, type Toolpaths } from 'rosee';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 
 /** How far proud of the surface the cut is drawn, mm, so it never fights
  *  the stock for depth. */

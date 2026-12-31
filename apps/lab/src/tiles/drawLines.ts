@@ -1,6 +1,6 @@
 import { sheetPeriod, sheetRuns, type Toolpaths } from 'rosee';
 import type { View } from 'rosee/gl';
-import type { PlayheadAt } from '../playhead';
+import type { PlayheadAt } from '../cut/playhead';
 
 /** The toolpaths on their sheet as lines, cut up to the playhead, with the
  *  cutter marked. A pass round a barrel breaks at the seam.

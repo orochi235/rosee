@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Engine, Rubber, Settings } from 'rosee';
-import { RUBBERS } from '../defaults';
+import { RUBBERS } from '../../state/defaults';
 import type { Panel } from './panel';
 
 const rubberRead = (r: Rubber) => ({

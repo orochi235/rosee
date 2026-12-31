@@ -1,6 +1,6 @@
 import { f, resolveConfigSchema } from '@weasel-js/labkit';
 import type { Chuck, Settings } from 'rosee';
-import { DEFAULT_CHUCKS } from '../defaults';
+import { DEFAULT_CHUCKS } from '../../state/defaults';
 import type { Panel } from './panel';
 
 const fitted = (c: Record<string, unknown>) => c.kind !== 'none';

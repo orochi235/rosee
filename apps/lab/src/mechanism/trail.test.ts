@@ -1,6 +1,6 @@
 import { computeToolpaths, PRESETS } from 'rosee';
 import { describe, expect, it } from 'vitest';
-import { at } from '../playhead';
+import { at } from '../cut/playhead';
 import { cutPath, cutTo } from './trail';
 
 describe('cutPath', () => {
