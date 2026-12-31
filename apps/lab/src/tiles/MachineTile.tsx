@@ -46,8 +46,8 @@ export function MachineTile({
   }, []);
   useEffect(() => scene.current?.resize(size.width, size.height), [size.width, size.height]);
   useEffect(() => {
-    scene.current?.update(settings, pose, at.angle, exaggerate);
-  }, [settings, pose, at.angle, exaggerate]);
+    scene.current?.update(settings, pose, exaggerate);
+  }, [settings, pose, exaggerate]);
   const path = useMemo(() => cutPath(toolpaths), [toolpaths]);
   useEffect(() => scene.current?.path(path, toolpaths.samples), [path]);
   const end = cutTo(at, toolpaths.samples);

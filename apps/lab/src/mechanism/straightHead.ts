@@ -84,7 +84,7 @@ export function createStraightHead(spindle: THREE.Group, headstock: THREE.Group,
       slide.position.set(0, c.travel, 0);
       carriage.scale.set(2 * (c.railX + 1), 2 * (c.railX + 1), CARRIAGE);
       carriage.position.set(0, 0, -PLATE - CARRIAGE / 2);
-      work.rotation.z = pose.slideAngle;
+      work.rotation.z = -pose.index;
       plate.scale.set(max[0] - min[0], max[1] - min[1], PLATE);
       plate.position.set((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, -PLATE / 2);
     },

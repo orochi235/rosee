@@ -62,14 +62,14 @@ export function createRoseHead(spindle: THREE.Group, headstock: THREE.Group, met
       chuck.visible = on;
       if (!on) ring.visible = false;
     },
-    update(settings, pose, spindleAngle) {
+    update(settings, pose) {
       const P = settings.pivotDistance;
       const ch = pose.chuck;
-      chuck.rotation.z = pose.slideAngle - spindleAngle;
+      chuck.rotation.z = -pose.index;
       slide.visible = ch !== null;
       // Longer than the work is wide, and the ring wider, so both show past it.
       slide.scale.x = 2.6 * pose.stock;
-      carrier.position.set(pose.carrier[0], pose.carrier[1], 0);
+      carrier.position.set(ch?.slide ?? 0, 0, 0);
       carrier.rotation.z = ch?.wheel ?? 0;
       ring.visible = ch?.ring != null;
       if (ch?.ring) {

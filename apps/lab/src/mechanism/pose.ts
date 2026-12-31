@@ -14,6 +14,7 @@ import {
   type Toolpaths,
   type Vec2,
   wheelOf,
+  workToChuck,
 } from 'rosee';
 import type { PlayheadAt } from '../cut/playhead';
 
@@ -55,12 +56,9 @@ export interface MachinePose {
   stock: number;
   /** The work's center. */
   work: Vec2;
-  /** The chuck slide's direction round the headstock, radians: spindle −
-   *  index; on a straight-line engine, whose work does not turn, −index. */
-  slideAngle: number;
-  /** The work's offset in the chuck's frame, mm: along the slide on a rose
-   *  engine, the carriage's travel turned into that frame on a straight-line one. */
-  carrier: Vec2;
+  /** The spindle's turn, and the work's on the division plate, radians. */
+  spindleAngle: number;
+  index: number;
   chuck: ChuckPose | null;
   carriage: CarriagePose | null;
 }
@@ -144,7 +142,6 @@ export function machinePose(s: Settings, t: Toolpaths, at: PlayheadAt): MachineP
   const index = rad(path.pass.index);
   const onHeadstock = (p: Vec2) => headstockToMachine(chuckToHeadstock(p, at.angle, index), P, swing);
   const slide = path.slide[i];
-  const straight = s.engine.kind === 'straight';
   const c = s.chuck;
   const stock = stockRadius(s, t);
   const graver = graverAt(s.surface, path.pass.at, path.pass.depth);
@@ -161,10 +158,11 @@ export function machinePose(s: Settings, t: Toolpaths, at: PlayheadAt): MachineP
     ringRadius: stock * 1.25,
   };
   const carriage = s.engine.kind === 'straight' ? carriagePose(s.engine.stroke, plateOf(t), slide, index, P, swing) : null;
+  const pivot: Vec2 = [0, -P];
   const rosette: Vec2[] = [];
   for (let k = 0; k <= OUTLINE_POINTS; k++) rosette.push(toMachine((k / OUTLINE_POINTS) * TAU));
   return {
-    pivot: [0, -P],
+    pivot,
     spindle: headstockToMachine([0, 0], P, swing),
     rosette,
     contact: toMachine(path.contact[i]),
@@ -176,9 +174,9 @@ export function machinePose(s: Settings, t: Toolpaths, at: PlayheadAt): MachineP
     pump: path.pump[i],
     phase: rad(path.pass.phase),
     stock,
-    work: straight ? headstockToMachine([0, slide], P, swing) : onHeadstock([slide, 0]),
-    slideAngle: straight ? -index : at.angle - index,
-    carrier: straight ? [-Math.sin(index) * slide, Math.cos(index) * slide] : [slide, 0],
+    work: workToMachine({ pivot, swing, spindleAngle: at.angle, index, chuck, carriage })([0, 0]),
+    spindleAngle: at.angle,
+    index,
     chuck,
     carriage,
   };
@@ -207,16 +205,15 @@ export function followingRubber(pose: MachinePose, pivotDistance: number, exagge
   return [pose.rubberX + x - pose.contact[0], y - pose.contact[1]];
 }
 
-/** A work-frame point in the machine frame at this pose: through the
- *  chuck's wheel and slide, the spindle and index, and the headstock's rock. */
-export function workToMachine(pose: MachinePose): (p: Vec2) => Vec2 {
-  const P = -pose.pivot[1];
-  const wheel = pose.chuck?.wheel ?? 0;
-  const [cw, sw] = [Math.cos(wheel), Math.sin(wheel)];
-  const [ca, sa] = [Math.cos(pose.slideAngle), Math.sin(pose.slideAngle)];
-  return ([x, y]) => {
-    const cx = cw * x - sw * y + pose.carrier[0];
-    const cy = sw * x + cw * y + pose.carrier[1];
-    return headstockToMachine([ca * cx - sa * cy, sa * cx + ca * cy], P, pose.swing);
-  };
+/** A work-frame point in the machine frame at this pose: off the carriage, or
+ *  through the chuck's wheel and slide and the spindle; then the headstock's rock. */
+export function workToMachine(pose: Pick<MachinePose, 'pivot' | 'swing' | 'spindleAngle' | 'index' | 'chuck' | 'carriage'>): (p: Vec2) => Vec2 {
+  const { chuck, carriage, index } = pose;
+  const onHeadstock = (p: Vec2): Vec2 =>
+    carriage
+      ? carriageToHeadstock(p, carriage.travel, index)
+      : chuckToHeadstock(workToChuck(p, chuck?.slide ?? 0, chuck?.wheel ?? 0), pose.spindleAngle, index);
+  // The work moves rigidly, so where its center and axes go says where the rest does.
+  const [o, u, v] = ([[0, 0], [1, 0], [0, 1]] as Vec2[]).map((p) => headstockToMachine(onHeadstock(p), -pose.pivot[1], pose.swing));
+  return ([x, y]) => [o[0] + x * (u[0] - o[0]) + y * (v[0] - o[0]), o[1] + x * (u[1] - o[1]) + y * (v[1] - o[1])];
 }

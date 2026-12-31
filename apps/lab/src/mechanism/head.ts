@@ -10,7 +10,7 @@ export interface Head {
   /** The work frame, which the cut trail rides in. */
   work: THREE.Group;
   show(on: boolean): void;
-  update(settings: Settings, pose: MachinePose, spindle: number): void;
+  update(settings: Settings, pose: MachinePose): void;
 }
 
 export type Metal = (color: string) => THREE.MeshStandardMaterial;
